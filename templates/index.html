@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocBot - Your Personal Medical Assistant </title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #667eea;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.chat-window {
+    width: 400px;
+    max-width: 90%;
+    background: #fff;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 600px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+
+.header {
+    background: #4facfe;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+.chat-container {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.message {
+    max-width: 80%;
+}
+
+.user-message {
+    align-self: flex-end;
+    background: #667eea;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 10px 10px 0 10px;
+}
+
+.bot-message {
+    align-self: flex-start;
+    background: #f1f1f1;
+    color: #333;
+    padding: 10px 15px;
+    border-radius: 10px 10px 10px 0;
+}
+
+.input-section {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ccc;
+}
+
+#userInput {
+    flex: 1;
+    padding: 10px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+.send-btn {
+    background: #4facfe;
+    color: white;
+    border: none;
+    padding: 0 15px;
+    margin-left: 5px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="chat-window">
+    <div class="header">
+        <h2>DocBot</h2>
+        <small>AI Medical Assistant</small>
+    </div>
+    <div class="chat-container" id="chatContainer">
+        <div class="bot-message">👋 Hello! Ask me anything about health.</div>
+    </div>
+    <div class="input-section">
+        <input type="text" id="userInput" placeholder="Type your question..." />
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
+<script>
+function sendMessage() {
+    const input = document.getElementById('userInput');
+    const query = input.value.trim();
+    if (!query) return;
+
+    const chat = document.getElementById('chatContainer');
+
+    // Add user message
+    const userMsg = document.createElement('div');
+    userMsg.className = 'message user-message';
+    userMsg.textContent = query;
+    chat.appendChild(userMsg);
+    chat.scrollTop = chat.scrollHeight;
+    input.value = '';
+
+    // Add bot typing message
+    const botMsg = document.createElement('div');
+    botMsg.className = 'message bot-message';
+    botMsg.textContent = 'DocBot is typing...';
+    chat.appendChild(botMsg);
+    chat.scrollTop = chat.scrollHeight;
+
+    // Send query to Flask backend
+    fetch('/get', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query })
+    })
+    .then(res => res.json())
+    .then(data => {
+        botMsg.textContent = data.answer;
+        chat.scrollTop = chat.scrollHeight;
+    })
+    .catch(err => {
+        botMsg.textContent = 'Error: Unable to get response.';
+        console.error(err);
+    });
+}
+
+// Allow Enter key to send message
+document.getElementById('userInput').addEventListener('keypress', function(e){
+    if (e.key === 'Enter') sendMessage();
+});
+</script>
+</body>
+</html>

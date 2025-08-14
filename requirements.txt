@@ -1,0 +1,12 @@
+flask
+openai
+langchain
+langchain-community
+langchain-openai
+langchain-pinecone
+pinecone-client
+python-dotenv
+sentence-transformers==2.2.2
+pypdf
+tiktoken
+-e .
